@@ -68,7 +68,9 @@ Apache must be restarted to load the module. Check the configuration first:
     sudo apachectl configtest
     sudo apachectl restart
 
-Also restart Apache after you change the module's configuration.
+If you installed the module in another Apache installation, use the
+`apachectl` of that installation. Also restart Apache after you change the
+module's configuration.
 
 ## Usage ##
 
