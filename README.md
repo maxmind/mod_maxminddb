@@ -10,7 +10,8 @@ corresponding "dev" package, such as `apache2-dev` on Ubuntu. You should have
 `apxs` or `apxs2` in your `$PATH`.
 
 You also must install the [libmaxminddb](https://github.com/maxmind/libmaxminddb)
-C library.
+C library, including any corresponding "dev" package, such as
+`libmaxminddb-dev` on Ubuntu.
 
 ## Installation ##
 
@@ -24,7 +25,7 @@ To install the module from a tarball, run the following commands from the
 directory with the extracted source:
 
     ./configure
-    make install
+    sudo make install
 
 To use another Apache installation, specify a path to the right apxs binary:
 
@@ -48,7 +49,7 @@ present challenges to users not comfortable with manual dependency resolution.
 4. Run:
 
         ./configure
-        make install
+        sudo make install
 
 To use another Apache installation, specify a path to the right apxs binary:
 
@@ -61,6 +62,13 @@ does this automatically, so you should not need to do anything. If you're
 unsure if the module is loaded, ensure there's a `LoadModule` line
 somewhere in your config, such as `LoadModule maxminddb_module
 /path/to/mod_maxminddb.so`.
+
+Apache must be restarted to load the module. Check the configuration first:
+
+    sudo apachectl configtest
+    sudo apachectl restart
+
+Also restart Apache after you change the module's configuration.
 
 ## Usage ##
 
@@ -235,7 +243,8 @@ variables.
 
 ### Blocking by Country ###
 
-This example shows how to block users based on their country:
+This example shows how to block users based on their country. It uses
+Apache 2.4 syntax:
 
     MaxMindDBEnable On
     MaxMindDBFile COUNTRY_DB /usr/local/share/GeoIP/GeoLite2-Country.mmdb
@@ -254,7 +263,8 @@ Note that the "Require" directive must be applied within a `<Directory>`,
 
 ### Allowing by Country ###
 
-This example shows how to allow users based on their country:
+This example shows how to allow users based on their country. It uses
+Apache 2.4 syntax:
 
     MaxMindDBEnable On
     MaxMindDBFile COUNTRY_DB /usr/local/share/GeoIP/GeoLite2-Country.mmdb
