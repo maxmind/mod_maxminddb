@@ -243,6 +243,13 @@ variables.
         MaxMindDBNetworkEnv ISP_DB ISP_DB_NETWORK
     </IfModule>
 
+Client-supplied request headers are untrusted and must not be used for
+country-based access control. In particular, an unqualified `SetEnvIf`
+attribute checks a same-named request header before the request environment.
+The examples below use `reqenv('MM_COUNTRY_CODE')` to explicitly read the
+value produced by `mod_maxminddb`. As defense in depth, configure trusted
+ingress to remove or reject any client-supplied `MM_COUNTRY_CODE` header.
+
 ### Blocking by Country ###
 
 This example shows how to block users based on their country. It uses
@@ -253,7 +260,7 @@ Apache 2.4 syntax:
     MaxMindDBEnv MM_COUNTRY_CODE COUNTRY_DB/country/iso_code
 
     <Directory /your/directory>
-        SetEnvIf MM_COUNTRY_CODE ^(RU|DE|FR) BlockCountry
+        SetEnvIfExpr "reqenv('MM_COUNTRY_CODE') =~ /^(RU|DE|FR)/" BlockCountry
         <RequireAll>
             Require env MM_COUNTRY_CODE
             Require not env BlockCountry
@@ -273,7 +280,7 @@ Apache 2.4 syntax:
     MaxMindDBEnv MM_COUNTRY_CODE COUNTRY_DB/country/iso_code
 
     <Directory /your/directory>
-        SetEnvIf MM_COUNTRY_CODE ^(CA|FR) AllowCountry
+        SetEnvIfExpr "reqenv('MM_COUNTRY_CODE') =~ /^(CA|FR)/" AllowCountry
         <RequireAll>
             Require env MM_COUNTRY_CODE
             Require env AllowCountry
